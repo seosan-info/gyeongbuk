@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>허브 검증(임시)</title>
+<style>
+ body{margin:0;background:#ddd;font:12px/1.4 system-ui;display:flex;flex-wrap:wrap;gap:8px;padding:8px}
+ .box{background:#fff;border:1px solid #bbb}
+ .cap{padding:4px 6px;font-weight:700;background:#222;color:#fff}
+ iframe{border:0;display:block;background:#fff}
+</style></head><body>
+<div id="host"></div>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  var w = +(q.get('w') || 390);
+  var h = +(q.get('h') || 844);
+  var paths = (q.get('paths') || '/gyeongbuk/').split(',');
+  var host = document.getElementById('host');
+  host.style.display = 'flex'; host.style.flexWrap = 'wrap'; host.style.gap = '8px';
+  paths.forEach(function(p){
+    var d = document.createElement('div'); d.className = 'box';
+    var c = document.createElement('div'); c.className = 'cap'; c.textContent = p + ' @' + w;
+    var f = document.createElement('iframe');
+    f.width = w; f.height = h; f.src = p + (p.indexOf('?') >= 0 ? '&' : '?') + 'notrack=1';
+    f.dataset.path = p;
+    d.appendChild(c); d.appendChild(f); host.appendChild(d);
+  });
+  window.__measure = function(){
+    return [...document.querySelectorAll('iframe')].map(function(f){
+      var out = {path: f.dataset.path, ok: false};
+      try{
+        var doc = f.contentDocument, win = f.contentWindow;
+        var q2 = function(s){ return doc.querySelector(s); };
+        var cards = [...doc.querySelectorAll('.regions .card')];
+        var nav = [...doc.querySelectorAll('.hubnav-link')];
+        var box = function(el){ var b = el.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height), Math.round(b.x), Math.round(b.y)]; };
+        out = {
+          path: f.dataset.path, ok: true,
+          title: doc.title,
+          h1: (q2('h1') || {}).innerText || '',
+          dock: q2('.dealdock') ? {h: Math.round(q2('.dealdock').getBoundingClientRect().height), href: q2('.dealdock').getAttribute('href')} : null,
+          overflowX: doc.documentElement.scrollWidth - doc.documentElement.clientWidth,
+          cards: cards.map(function(c){ return {t: c.innerText.trim(), href: c.getAttribute('href'), box: box(c)}; }),
+          nav: nav.map(function(a){ return {t: a.innerText.trim(), href: a.getAttribute('href'), cur: a.getAttribute('aria-current'), box: box(a)}; }),
+          rows: [...new Set(cards.map(function(c){ return Math.round(c.getBoundingClientRect().y); }))].length,
+          navRows: [...new Set(nav.map(function(a){ return Math.round(a.getBoundingClientRect().y); }))].length,
+          tableW: (function(){ var t = q2('table'); return t ? Math.round(t.getBoundingClientRect().width) : null; })(),
+          scrollwrap: (function(){ var s = q2('.scrollwrap'); return s ? {w: Math.round(s.clientWidth), sw: Math.round(s.scrollWidth)} : null; })(),
+          errs: (win.__errs || [])
+        };
+      }catch(e){ out.err = String(e).slice(0, 120); }
+      return out;
+    });
+  };
+})();
+</script>
+</body></html>
