@@ -1,6 +1,6 @@
 # 경북 통합생활정보 (gyeongbuk)
 
-https://seosan-info.github.io/gyeongbuk/
+https://today-local.com/gyeongbuk/
 
 포항 · 구미 · 경산 · 경주 · 안동 · 예천 · 김천 · 칠곡 · 영주 · 영천 · 상주 · 영덕·울진 · 문경 · 성주 · 청도 15개 지역 카드에서
 각 지역 생활정보 사이트(`pohang`, `gumi`, `gyeongsan`, `gyeongju`, `andong`, `yecheon`, `gimcheon`, `chilgok`, `yeongju`, `yeongcheon`, `sangju`, `yeongdeok-uljin`, `mungyeong`, `seongju`, `cheongdo`)로 이동하는 통합 허브입니다.
